@@ -2,10 +2,13 @@ Distributor ID:	Ubuntu
 Description:	Ubuntu 24.04.5 LTS
 Release:	24.04
 Codename:	noble
-6.17.0-14-generic
+7.0.0-44-generic
 lo               UNKNOWN        127.0.0.1/8 ::1/128 
 ens33            UP             10.199.218.152/24 fe80::8c83:4568:bbb0:348a/64 
-default via 10.199.218.113 dev ens33 proto dhcp src 10.199.218.152 metric 100 
+ogstun           UP             10.45.0.1/16 2001:db8:cafe::1/48 fe80::423:40ea:c6a8:1a5e/64 
+default via 10.199.218.113 dev ens33 proto dhcp src 10.199.218.152 metric 20100 
+10.45.0.0/16 dev ogstun proto kernel scope link src 10.45.0.1 
+10.45.0.0/16 dev ogstun proto static scope link 
 10.199.218.0/24 dev ens33 proto kernel scope link src 10.199.218.152 metric 100 
 Status: inactive
 net.ipv4.ip_forward = 0
