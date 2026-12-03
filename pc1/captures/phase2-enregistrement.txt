@@ -1,0 +1,18 @@
+== AMF : gNB et UE enregistrés ==
+12/03 20:11:41.908: [amf] INFO: gNB-N2 accepted[100.127.29.93]:47466 in ng-path module (../src/amf/ngap-sctp.c:113)
+12/03 20:11:41.908: [amf] INFO: gNB-N2 accepted[100.127.29.93] in master_sm module (../src/amf/amf-sm.c:818)
+12/03 20:17:48.211: [amf] INFO: gNB-N2 accepted[100.127.29.93]:33828 in ng-path module (../src/amf/ngap-sctp.c:113)
+12/03 20:17:48.211: [amf] INFO: gNB-N2 accepted[100.127.29.93] in master_sm module (../src/amf/amf-sm.c:818)
+12/03 20:18:17.788: [gmm] INFO: [imsi-999700000000001] Registration complete (../src/amf/gmm-sm.c:3165)
+12/03 20:18:17.796: [gmm] INFO: UE SUPI[imsi-999700000000001] DNN[embb] LBO[0] S_NSSAI[SST:1 SD:0xffffff] smContextRef[NULL] smContextResourceURI[NULL] (../src/amf/gmm-handler.c:1430)
+12/03 20:20:42.938: [amf] INFO: gNB-N2 accepted[100.127.29.93]:36904 in ng-path module (../src/amf/ngap-sctp.c:113)
+12/03 20:20:42.939: [amf] INFO: gNB-N2 accepted[100.127.29.93] in master_sm module (../src/amf/amf-sm.c:818)
+12/03 20:20:54.107: [gmm] INFO: [imsi-999700000000002] Registration complete (../src/amf/gmm-sm.c:3165)
+12/03 20:20:54.108: [gmm] INFO: UE SUPI[imsi-999700000000002] DNN[urllc] LBO[0] S_NSSAI[SST:2 SD:0xffffff] smContextRef[NULL] smContextResourceURI[NULL] (../src/amf/gmm-handler.c:1430)
+
+== Interfaces UE ==
+uesimtun0        UNKNOWN        10.45.0.2/16 fe80::806c:9e09:8c0d:56d5/64 
+uesimtun1        UNKNOWN        10.45.0.3/16 fe80::1fa1:e0a4:22e5:5fdc/64 
+
+== AMF SCTP ==
+sctp  LISTEN 0      5                                        100.127.29.93:38412            0.0.0.0:*                                                                         
