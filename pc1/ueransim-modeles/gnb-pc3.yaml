@@ -1,0 +1,21 @@
+mcc: '999'
+mnc: '70'
+
+nci: '0x000000010'
+idLength: 32
+tac: 1
+
+linkIp: <IP_TAILSCALE_PC3>
+ngapIp: <IP_TAILSCALE_PC3>
+gtpIp: <IP_TAILSCALE_PC3>
+
+amfConfigs:
+  - address: 100.127.29.93
+    port: 38412
+
+slices:
+  - sst: 1
+  - sst: 2
+
+ignoreStreamIds: true
+cellAccessType: nr
