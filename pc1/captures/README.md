@@ -1,0 +1,25 @@
+# Preuves PC1 (Membre 1)
+
+| Fichier | Date | Ce qu'il prouve |
+|---|---|---|
+| etat-initial.txt | 02/12 | État de PC1 avant installation |
+| phase2-enregistrement.txt | 03/12 | Cœur validé en local (gNB et 2 UE de test sur PC1) |
+| n6-sortie-sans-nat.pcap | 05/12 | Sortie des UE par ens33 avec leurs adresses 10.45.x.x, sans NAT (test local) |
+| phase1-sctp-bloque-avant-regle.pcap | 15/12 | Avant la règle Tailscale : SCTP 0 paquet reçu, UDP 2152 OK |
+| **phase1-preuve-sctp-n2-n3-pc3.pcap** | 15/12 | **Preuve SCTP** : INIT / INIT ACK / COOKIE ECHO / COOKIE ACK entre PC3 (100.69.21.26) et l'AMF (100.127.29.93:38412), plus GTP-U 2152 |
+| phase4-logs-amf-smf.txt | 15/12 | gNB de PC3 accepté, 2 UE `Registration complete`, sessions embb (10.45.1.x) et urllc (10.45.2.x) |
+| phase4-n3-gtpu-extrait.pcap | 15/12 | GTP-U entre PC3 et l'UPF sur tailscale0 (200 premiers paquets) |
+| phase4-ogstun-embb.pcap | 15/12 | Ping de l'UE eMBB (10.45.1.7) décapsulé par l'UPF, visible sur ogstun |
+| phase4-ogstun-urllc.pcap | 15/12 | Ping de l'UE URLLC (10.45.2.x) sur ogstun : 21 requêtes / 21 réponses |
+
+## Points techniques retenus (15/12)
+- **Tailscale bloque SCTP par défaut** : une règle sans protocole ne couvre que TCP, UDP et ICMP.
+  Ajout dans la politique Tailscale (`grants`) : `{"src": ["*"], "dst": ["*"], "ip": ["sctp:*"]}`.
+  Vérification sur PC1 : `sudo tailscale debug netmap` affiche `"IPProto": [132]`.
+- L'UPF traite un paquet en moins de 0,3 ms (horodatages tailscale0 → ogstun) ; la latence mesurée
+  sur PC3 (80 à 430 ms) vient du chemin Tailscale.
+- MTU à travers Tailscale : 1280 octets passent, 1400 non.
+- Incident : boucle GTP-U de PC1 vers PC3 (paquets réencapsulés, +112 octets par tour, 2,2 Go en 3 min)
+  pendant que plusieurs gNB et UE tournaient en double sur PC3 ; arrêtée d'elle-même. Cause à confirmer côté PC3.
+- Une fois, tailscaled sur PC1 a perdu le serveur de coordination (« offline ») : corrigé par
+  `sudo systemctl restart tailscaled` puis `sudo systemctl restart open5gs-amfd open5gs-upfd`.
