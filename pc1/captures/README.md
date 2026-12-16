@@ -55,3 +55,13 @@
 - PC2 (capture ns-pc4, veth-pc4, Membre 2) : 40 paquets, sources 10.45.1.9 et 10.45.2.8 intactes → sans NAT jusqu'au point de classification.
 - Routes de retour vers 10.45.0.0/16 testées (réponses reçues par les UE).
 - Un 1er essai : URLLC 5/10, les 5 requêtes perdues ne sont jamais arrivées sur PC1 (coupure passagère côté PC3/Tailscale).
+
+## Preuve de chemin PC3 -> PC1 -> PC2 -> PC4 (16/12/2026, 20 h 40)
+| Fichier | Ce qu'il prouve |
+|---|---|
+| phase7-chemin-pc3-pc4-ogstun.pcap | 39 paquets ICMP sur ogstun : UE 10.45.1.9 (eMBB) et 10.45.2.8 (URLLC) vers PC4 (192.168.50.40) |
+
+- Extension du réseau N6 jusqu'à PC4 : tunnel VXLAN (VNI 100, UDP 4789) entre le port vxlan-pc4 du pont OVS br-elf (PC2) et vx-pc2 sur PC4 (192.168.50.40/24, MTU 1230) ; retour de PC4 vers 10.45.0.0/16 via 192.168.50.254 (PC2) ; PC4 sans --accept-routes.
+- Depuis PC1 : ping -I 10.45.1.1 / 10.45.2.1 vers 192.168.50.40 = 4/4 + 4/4 ; traceroute : 100.83.116.32 (PC2) puis 192.168.50.40 (PC4).
+- Depuis les UE de PC3 : eMBB 10/10, URLLC 9/10 (1 perte isolée sur Tailscale) ; traceroute : 10.45.x.1 (PC1), PC2, 192.168.50.40 (PC4) ; ttl=62.
+- Captures : PC1 ogstun 39 paquets ; PC2 br-elf 38 paquets (traversée OVS) ; PC4 vx-pc2 : sources 10.45.1.9 et 10.45.2.8 intactes (sans NAT de bout en bout).
