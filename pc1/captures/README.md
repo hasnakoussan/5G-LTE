@@ -23,3 +23,14 @@
   pendant que plusieurs gNB et UE tournaient en double sur PC3 ; arrêtée d'elle-même. Cause à confirmer côté PC3.
 - Une fois, tailscaled sur PC1 a perdu le serveur de coordination (« offline ») : corrigé par
   `sudo systemctl restart tailscaled` puis `sudo systemctl restart open5gs-amfd open5gs-upfd`.
+
+## Jonction N6 PC1 → PC2 (16/12/2026)
+| Fichier | Ce qu'il prouve |
+|---|---|
+| phase3-n6-pc1-vers-pc2.pcap | Sources 10.45.1.1 (eMBB) et 10.45.2.1 (URLLC) sortent de PC1 par tailscale0 vers 192.168.50.4 (réseau N6 derrière PC2), réponses reçues, sans NAT |
+
+- Tailscale PC1 : `tailscale set --advertise-routes=10.45.0.0/16 --accept-routes --snat-subnet-routes=false`
+- Tailscale PC2 : `tailscale set --advertise-routes=192.168.50.0/24 --accept-routes --snat-subnet-routes=false`
+- **Piège** : par défaut, un routeur de sous-réseau Tailscale fait du SNAT (ns-pc4 voyait 192.168.50.254 au lieu de 10.45.x.x). Corrigé avec `--snat-subnet-routes=false` des deux côtés.
+- PC2 : hôte relié à br-elf en 192.168.50.254 ; ns-pc4 : `10.45.0.0/16 via 192.168.50.254`.
+- Capture côté PC2 (ns-pc4, veth-pc4) : sources 10.45.1.1 et 10.45.2.1 intactes, 16/16 paquets.

@@ -18,7 +18,7 @@ Dernière mise à jour : 15/12/2026 (Membre 1). Transport inter-PC : **Tailscale
 | N2 (gNB → AMF) | PC3 100.69.21.26 → PC1 100.127.29.93 | SCTP 38412 | ✅ 15/12 | pc1/captures/phase1-preuve-sctp-n2-n3-pc3.pcap |
 | N3 (gNB → UPF) | PC3 100.69.21.26 → PC1 100.127.29.93 | UDP 2152 (GTP-U) | ✅ 15/12 | pc1/captures/phase4-n3-gtpu-extrait.pcap |
 | PFCP (SMF → UPF) | PC1 local 127.0.0.4 → 127.0.0.7 | UDP 8805 | ✅ | interne à PC1 |
-| N6 (UPF → passerelle) | PC1 ogstun → tailscale0 → PC2 100.83.116.32 → br-elf → réseau N6 192.168.50.0/24 | IP routé, sans NAT | 🟡 côté PC1 ✅ | `ip route get 192.168.50.4 from 10.45.1.9 iif ogstun` → tailscale0 |
+| N6 (UPF → passerelle) | PC1 ogstun → tailscale0 → PC2 100.83.116.32 → br-elf → réseau N6 192.168.50.0/24 | IP routé, sans NAT | ✅ 16/12 (sans NAT, `--snat-subnet-routes=false`) | `ip route get 192.168.50.4 from 10.45.1.9 iif ogstun` → tailscale0 |
 | OpenFlow (Ryu → OVS) | PC4 → PC2 | TCP 6653 | ⏳ | — |
 | API MEC / Ryu | PC4 local | HTTP, port à fixer | ⏳ | — |
 | Métriques Prometheus | PC2 → PC4 | HTTP, port à fixer | ⏳ | — |
@@ -38,8 +38,8 @@ Route sur PC1 : `10.45.0.0/16 dev ogstun`. Les adresses UE restent visibles jusq
 |---|---|---|
 | PC1 | `192.168.50.0/24 dev tailscale0` (table 52, appris de PC2) | ✅ 15/12 |
 | PC2 | `10.45.0.0/16 dev tailscale0` (table 52, appris de PC1) | ✅ 15/12 |
-| PC2 | hôte → br-elf → ns-pc4 (192.168.50.4) | ⏳ Membre 2 |
-| ns-pc4 (PC2) | `10.45.0.0/16 via <entrée br-elf>` | ⏳ Membre 2 |
+| PC2 | hôte → br-elf (192.168.50.254) → ns-pc4 (192.168.50.4) | ✅ 16/12 |
+| ns-pc4 (PC2) | `10.45.0.0/16 via 192.168.50.254` | ✅ 16/12 |
 | Tailscale | PC1 : `tailscale set --advertise-routes=10.45.0.0/16 --accept-routes` ; PC2 : `--advertise-routes=192.168.50.0/24 --accept-routes` ; 2 routes approuvées dans la console | ✅ 15/12 |
 | PC3 | **ne pas** activer `--accept-routes` (conflit avec uesimtun en 10.45.x.x) | consigne |
 
