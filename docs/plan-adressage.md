@@ -9,7 +9,7 @@ Dernière mise à jour : 15/12/2026 (Membre 1). Transport inter-PC : **Tailscale
 | PC1 | Membre 1 | Cœur 5G (AMF, SMF, UPF, NRF…), MongoDB/WebUI | 100.127.29.93 | lte-5g-vmware-virtual-platform | ✅ |
 | PC2 | Membre 2 | Passerelle N6 / OVS (br-elf), tc/HTB, Prometheus/Grafana | 100.83.116.32 | ubuntuserver | 🟡 |
 | PC3 | Membre 3 | UERANSIM (gNB + 2 UE), simulateur | 100.69.21.26 | safae | ✅ |
-| PC4 | Membre 4 | MEC, Ryu, iperf3 | ? | ? | ⏳ |
+| PC4 | Membre 4 | MEC, Ryu, iperf3 (Fedora, Tailscale natif) | 100.67.73.77 | localhost-0 | 🟡 |
 
 ## Interfaces (annexe A du cahier des charges)
 
