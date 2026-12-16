@@ -1,0 +1,73 @@
+{
+  imsi: '999700000000002',
+  slice: [
+    {
+      sst: 2,
+      session: [
+        {
+          qos: {
+            arp: {
+              priority_level: 8,
+              pre_emption_capability: 1,
+              pre_emption_vulnerability: 2
+            },
+            index: 9
+          },
+          ambr: {
+            downlink: {
+              value: 1,
+              unit: 3
+            },
+            uplink: {
+              value: 1,
+              unit: 3
+            }
+          },
+          name: 'urllc',
+          pcc_rule: [
+            {
+              qos: {
+                arp: {
+                  priority_level: 1,
+                  pre_emption_capability: 1,
+                  pre_emption_vulnerability: 1
+                },
+                mbr: {
+                  downlink: {
+                    value: 2,
+                    unit: 2
+                  },
+                  uplink: {
+                    value: 2,
+                    unit: 2
+                  }
+                },
+                gbr: {
+                  downlink: {
+                    value: 1,
+                    unit: 2
+                  },
+                  uplink: {
+                    value: 1,
+                    unit: 2
+                  }
+                },
+                index: 82
+              },
+              flow: [
+                {
+                  direction: 1,
+                  description: 'permit out ip from any to assigned'
+                },
+                {
+                  direction: 2,
+                  description: 'permit out ip from any to assigned'
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

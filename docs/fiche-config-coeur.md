@@ -15,7 +15,7 @@ Dernière mise à jour : 15/12/2026 (Membre 1). Open5GS (PPA open5gs/latest), Ub
 | UE | IMSI | S-NSSAI | DNN | 5QI | Pool |
 |---|---|---|---|---|---|
 | UE 1 eMBB | 999700000000001 | SST 1 | embb | 9 (Best Effort) | 10.45.1.0/24 |
-| UE 2 URLLC | 999700000000002 | SST 2 | urllc | 9 provisoire → 82 (GBR) prévu | 10.45.2.0/24 |
+| UE 2 URLLC | 999700000000002 | SST 2 | urllc | 9 (flux par défaut) + **règle PCC 5QI 82** (GBR 1/1 Mbps, MBR 2/2 Mbps, ARP 1) | 10.45.2.0/24 |
 
 Clés K et OPc (type OPc) : alignées avec le Membre 3, transmises en privé, **jamais dans Git**.
 
@@ -59,7 +59,7 @@ Copies de ces fichiers : `pc1/config/open5gs-v4/` et `pc1/config/systemd/`.
 | 2 sessions PDU (embb 10.45.1.x, urllc 10.45.2.x) | 15/12 | ✅ | pc1/captures/phase4-logs-amf-smf.txt |
 | Trafic UE décapsulé visible sur ogstun | 15/12 | ✅ | pc1/captures/phase4-ogstun-embb.pcap, phase4-ogstun-urllc.pcap |
 | Trafic UE reçu par PC2 (N6) | — | ⏳ avec Membre 2 | — |
-| URLLC en 5QI 82 | — | ⏳ | — |
+| URLLC en 5QI 82 : règle PCC configurée | 16/12 | 🟡 configurée, test avec PC3 à faire | pc1/config/abonne-urllc-qos-5qi82.txt |
 
 ## Démarrage
 
