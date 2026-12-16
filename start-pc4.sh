@@ -1,107 +1,121 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-PROJECT_DIR="$HOME/5G-LTE"
+# ELF PC4 startup: Tailscale -> VXLAN/N6 route -> firewall -> Ryu/MEC -> iperf3.
+PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PC4_DIR="$PROJECT_DIR/pc4"
-
-# PC4 VXLAN configuration
-LOCAL_TS="100.67.73.77"
-REMOTE_TS="100.83.116.32"
+MEC_ENV="$PC4_DIR/mec/.env"
+LOCAL_TS_IP="100.67.73.77"
+REMOTE_TS_IP="100.83.116.32"
 VXLAN_IF="vx-pc2"
-VNI="100"
+VXLAN_VNI="100"
 VXLAN_IP="192.168.50.40/24"
-GATEWAY="192.168.50.254"
 VXLAN_MTU="1230"
+N6_GATEWAY="192.168.50.254"
 UE_NETWORK="10.45.0.0/16"
+IPERF_PORT="5201"
 
-echo "===== ELF PC4 STARTUP ====="
+log() { printf '\n[%s] %s\n' "$(date '+%H:%M:%S')" "$*"; }
+die() { echo "ERROR: $*" >&2; exit 1; }
 
-# 1. Wait for Tailscale
-echo "[1/6] Checking Tailscale..."
+[[ -d "$PC4_DIR" ]] || die "Expected project directory not found: $PC4_DIR"
+[[ -f "$PC4_DIR/docker-compose.yml" ]] || die "Missing $PC4_DIR/docker-compose.yml"
+[[ -f "$MEC_ENV" ]] || die "Missing $MEC_ENV (copy mec/.env.example and review it first)"
 
-for i in $(seq 1 30); do
-    if ip -4 addr show dev tailscale0 2>/dev/null \
-        | grep -q "$LOCAL_TS/32"; then
-        break
-    fi
-    sleep 2
+log "Checking required commands"
+for cmd in sudo tailscale ip docker curl ss iperf3; do
+  command -v "$cmd" >/dev/null 2>&1 || die "Required command not found: $cmd"
 done
+sudo -v
 
-if ! ip -4 addr show dev tailscale0 \
-    | grep -q "$LOCAL_TS/32"; then
-    echo "ERROR: PC4 Tailscale IP not available."
-    exit 1
-fi
+log "Waiting for PC4 Tailscale address $LOCAL_TS_IP"
+ready=0
+for _ in $(seq 1 30); do
+  if tailscale ip -4 2>/dev/null | grep -Fxq "$LOCAL_TS_IP"; then
+    ready=1
+    break
+  fi
+  sleep 2
+done
+[[ "$ready" -eq 1 ]] || die "Tailscale is not ready or PC4 does not have $LOCAL_TS_IP"
+ip link show tailscale0 >/dev/null 2>&1 || die "tailscale0 interface is missing"
 
-echo "Tailscale ready: $LOCAL_TS"
-
-# 2. Load VXLAN kernel module
-echo "[2/6] Loading VXLAN module..."
+log "Loading VXLAN kernel module"
 sudo modprobe vxlan
 
-# 3. Create VXLAN interface if absent
-echo "[3/6] Configuring VXLAN..."
-
+log "Creating or reusing VXLAN interface $VXLAN_IF"
 if ! ip link show "$VXLAN_IF" >/dev/null 2>&1; then
-    sudo ip link add "$VXLAN_IF" type vxlan \
-        id "$VNI" \
-        remote "$REMOTE_TS" \
-        local "$LOCAL_TS" \
-        dstport 4789 \
-        dev tailscale0
+  sudo ip link add "$VXLAN_IF" type vxlan \
+    id "$VXLAN_VNI" \
+    remote "$REMOTE_TS_IP" \
+    local "$LOCAL_TS_IP" \
+    dstport 4789 \
+    dev tailscale0
+else
+  echo "$VXLAN_IF already exists; keeping its current VTEP configuration"
+fi
+sudo ip link set dev "$VXLAN_IF" mtu "$VXLAN_MTU"
+sudo ip address replace "$VXLAN_IP" dev "$VXLAN_IF"
+sudo ip link set dev "$VXLAN_IF" up
+sudo ip route replace "$UE_NETWORK" via "$N6_GATEWAY" dev "$VXLAN_IF"
+
+log "Placing Tailscale and VXLAN interfaces in firewalld trusted zone"
+if sudo firewall-cmd --state >/dev/null 2>&1; then
+  for iface in tailscale0 "$VXLAN_IF"; do
+    if ! sudo firewall-cmd --permanent --zone=trusted --query-interface="$iface" >/dev/null 2>&1; then
+      sudo firewall-cmd --permanent --zone=trusted --add-interface="$iface"
+    fi
+  done
+  sudo firewall-cmd --reload
+else
+  echo "firewalld is not running; skipping firewall zone configuration"
 fi
 
-sudo ip link set "$VXLAN_IF" mtu "$VXLAN_MTU"
-sudo ip addr replace "$VXLAN_IP" dev "$VXLAN_IF"
-sudo ip link set "$VXLAN_IF" up
+UDP_PORT="$(sed -n 's/^UDP_PORT=//p' "$MEC_ENV" | head -n 1 | tr -d ' "\r')"
+UDP_PORT="${UDP_PORT:-9000}"
+if [[ "$UDP_PORT" != "9000" ]]; then
+  echo "WARNING: MEC UDP_PORT is $UDP_PORT, while PC3 scripts default to 9000. Align the PC3 sender or set UDP_PORT=9000 in $MEC_ENV."
+fi
 
-# Restore the UE return route
-sudo ip route replace "$UE_NETWORK" \
-    via "$GATEWAY" dev "$VXLAN_IF"
-
-# 4. Configure firewall
-echo "[4/6] Configuring firewall..."
-
-sudo firewall-cmd --permanent \
-    --zone=trusted --add-interface=tailscale0
-
-sudo firewall-cmd --permanent \
-    --zone=trusted --add-interface="$VXLAN_IF"
-
-sudo firewall-cmd --reload
-
-# 5. Start Ryu and MEC
-echo "[5/6] Starting Ryu and MEC..."
-
+log "Starting Ryu container"
 cd "$PC4_DIR"
 docker compose up -d
 
-systemctl --user start elf-mec.service
+log "Enabling and starting MEC user service"
+systemctl --user enable --now elf-mec.service
 
-# Wait for APIs
-for i in $(seq 1 15); do
-    if curl -fsS http://127.0.0.1:8080/status >/dev/null \
-        && curl -fsS http://127.0.0.1:8000/health >/dev/null; then
-        break
-    fi
-    sleep 2
+log "Waiting for MEC and Ryu HTTP APIs"
+api_ready=0
+for _ in $(seq 1 20); do
+  if curl -fsS http://127.0.0.1:8000/health >/dev/null 2>&1 \
+    && curl -fsS http://127.0.0.1:8080/status >/dev/null 2>&1; then
+    api_ready=1
+    break
+  fi
+  sleep 2
 done
+[[ "$api_ready" -eq 1 ]] || die "MEC or Ryu API did not become ready; inspect systemctl --user status elf-mec and docker logs elf-ryu"
 
-curl -fsS http://127.0.0.1:8080/status
-curl -fsS http://127.0.0.1:8000/health
-
-# 6. Start iperf3 if not already running
-echo "[6/6] Checking iperf3..."
-
-if ! ss -H -lnt 'sport = :5201' | grep -q .; then
-    iperf3 -s -p 5201 -D
+log "Starting iperf3 server if port $IPERF_PORT is not already listening"
+if ! ss -H -lnt "sport = :$IPERF_PORT" | grep -q .; then
+  iperf3 -s -p "$IPERF_PORT" -D
+else
+  echo "iperf3 is already listening on TCP $IPERF_PORT"
 fi
 
+log "PC4 startup summary"
+echo "--- VXLAN interface ---"
+ip -d -br address show "$VXLAN_IF"
+echo "--- UE route ---"
+ip route get 10.45.1.9 || true
+echo "--- MEC health ---"
+curl -fsS http://127.0.0.1:8000/health
 echo
-echo "===== PC4 STATUS ====="
-ip -br addr show "$VXLAN_IF"
-ip route get 10.45.1.9
-sudo ss -lntup | grep -E ':(8000|8080|6653|9998|5201)\b' || true
+echo "--- Ryu status ---"
+curl -fsS http://127.0.0.1:8080/status
+echo
+echo "--- listening ports ---"
+sudo ss -lntup | grep -E ':(8000|8080|6653|9000|9998|5201)\b' || true
 
 echo
-echo "PC4 startup completed."
+echo "PC4 startup completed. Note: this script restores the interface/route but does not prove UE end-to-end connectivity."
