@@ -11,3 +11,11 @@ pc4/ryu/__pycache__/
 *.py[cod]
 *.backup
 pc4/pc4_completion_pack.zip
+
+# PC4 runtime and generated files
+pc4/mec/.venv/
+pc4/mec/__pycache__/
+pc4/ryu/__pycache__/
+*.py[cod]
+*.backup
+pc4/pc4_completion_pack.zip
