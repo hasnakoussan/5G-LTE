@@ -1,0 +1,13 @@
+[Unit]
+Description=ELF : empêcher Tailscale de passer par le réseau des UE (UDP 41641 vers/depuis 10.45.0.0/16)
+After=network-online.target tailscaled.service
+Wants=tailscaled.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/bin/sh -c 'iptables -C OUTPUT -p udp -d 10.45.0.0/16 --dport 41641 -j DROP 2>/dev/null || iptables -I OUTPUT -p udp -d 10.45.0.0/16 --dport 41641 -j DROP'
+ExecStart=/bin/sh -c 'iptables -C INPUT -p udp -s 10.45.0.0/16 --dport 41641 -j DROP 2>/dev/null || iptables -I INPUT -p udp -s 10.45.0.0/16 --dport 41641 -j DROP'
+
+[Install]
+WantedBy=multi-user.target

@@ -14,3 +14,11 @@
 
 ## Tests validés (14/12/2026)
 - Redémarrage de la VM : les 12 services reviennent seuls, AMF SCTP 100.127.29.93:38412, UPF GTP-U 100.127.29.93:2152.
+
+## Protection Tailscale (16/12/2026)
+| Fichier | Emplacement réel sur PC1 | Rôle |
+|---|---|---|
+| elf-ts-guard.service | /etc/systemd/system/elf-ts-guard.service | Ajoute au démarrage 2 règles iptables DROP sur l'UDP 41641 vers/depuis 10.45.0.0/16, pour que Tailscale ne passe jamais par le réseau des UE (cause probable de la boucle GTP-U du 15/12). Sans doublon (test `iptables -C`). |
+
+Réglages Tailscale de PC1 (conservés au reboot) : `tailscale set --advertise-routes=10.45.0.0/16 --accept-routes --snat-subnet-routes=false`.
+Retour arrière : `sudo systemctl disable --now elf-ts-guard.service` puis supprimer les 2 règles avec `iptables -D`.
