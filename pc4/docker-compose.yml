@@ -1,0 +1,7 @@
+services:
+  ryu:
+    build:
+      context: ./ryu
+    container_name: elf-ryu
+    network_mode: host
+    restart: unless-stopped
