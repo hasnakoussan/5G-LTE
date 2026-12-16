@@ -34,3 +34,14 @@
 - **Piège** : par défaut, un routeur de sous-réseau Tailscale fait du SNAT (ns-pc4 voyait 192.168.50.254 au lieu de 10.45.x.x). Corrigé avec `--snat-subnet-routes=false` des deux côtés.
 - PC2 : hôte relié à br-elf en 192.168.50.254 ; ns-pc4 : `10.45.0.0/16 via 192.168.50.254`.
 - Capture côté PC2 (ns-pc4, veth-pc4) : sources 10.45.1.1 et 10.45.2.1 intactes, 16/16 paquets.
+
+## Intégration PC1 <-> PC3 rejouée (16/12/2026, après relance propre)
+| Fichier | Ce qu'il prouve |
+|---|---|
+| phase4-n3-pc3-reel-16dec.pcap | 40 paquets GTP-U (UDP 2152) sur tailscale0 pendant 10 pings eMBB + 10 pings URLLC depuis les UE de PC3 |
+| phase5-integration-pc3-16dec.txt | gNB, 2 « Registration complete », 2 sessions SMF/UPF (10.45.1.8 / 10.45.2.7), coupure SCTP de 17:11, résultats des pings et du MTU, limite 5QI 82 |
+
+- Ping descendant PC1 -> UE : 4/4 vers 10.45.1.8 et 10.45.2.7.
+- Coupures du gNB : relais Tailscale (DERP) décroché côté PC1 -> expiration SCTP -> plantage UERANSIM (sctp::SctpError) -> sessions périmées côté UE ; remède : relance propre de PC3 (1 gNB + 2 UE, sans nohup).
+- 5QI 82 : « Unhandled NGAP initiating-message (17) » côté gNB uniquement après la session URLLC : limite UERANSIM.
+- Protection Tailscale : iptables DROP sur UDP 41641 vers/depuis 10.45.0.0/16 (PC1 et PC3).

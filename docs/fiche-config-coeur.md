@@ -59,7 +59,9 @@ Copies de ces fichiers : `pc1/config/open5gs-v4/` et `pc1/config/systemd/`.
 | 2 sessions PDU (embb 10.45.1.x, urllc 10.45.2.x) | 15/12 | ✅ | pc1/captures/phase4-logs-amf-smf.txt |
 | Trafic UE décapsulé visible sur ogstun | 15/12 | ✅ | pc1/captures/phase4-ogstun-embb.pcap, phase4-ogstun-urllc.pcap |
 | Trafic UE reçu par PC2 (N6) | — | ⏳ avec Membre 2 | — |
-| URLLC en 5QI 82 : règle PCC configurée | 16/12 | 🟡 configurée, test avec PC3 à faire | pc1/config/abonne-urllc-qos-5qi82.txt |
+| URLLC en 5QI 82 : règle PCC configurée | 16/12 | 🟡 prise en compte par le cœur ; UERANSIM ne gère pas le message (« Unhandled NGAP (17) »), flux GBR non établi côté RAN simulé | pc1/captures/phase5-integration-pc3-16dec.txt |
+| Intégration PC3 rejouée : gNB, 2 UE, 2 sessions (10.45.1.8 / 10.45.2.7), N3 10/10 + 10/10, descendant 4/4 + 4/4 | 16/12 | ✅ | pc1/captures/phase4-n3-pc3-reel-16dec.pcap |
+| MTU UE : paquets de 1400 octets OK ; fragmentation GTP-U au-delà de 1280 (MTU Tailscale), MTU UE 1200 recommandée | 16/12 | ✅ | pc1/captures/phase5-integration-pc3-16dec.txt |
 
 ## Démarrage
 

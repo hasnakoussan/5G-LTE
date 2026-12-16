@@ -1,0 +1,57 @@
+# Intégration PC1 <-> PC3 - 16/12/2026 (heures PC1 = PC3 + 1 h)
+## AMF (relance propre 17:33-17:41)
+12/16 17:33:56.144: [amf] INFO: gNB-N2 accepted[100.69.21.26]:54400 in ng-path module (../src/amf/ngap-sctp.c:113)
+12/16 17:33:56.144: [amf] INFO: gNB-N2 accepted[100.69.21.26] in master_sm module (../src/amf/amf-sm.c:818)
+12/16 17:33:56.212: [amf] INFO: [Added] Number of gNBs is now 1 (../src/amf/context.c:1277)
+12/16 17:34:38.954: [gmm] INFO: [imsi-999700000000001] Registration complete (../src/amf/gmm-sm.c:3165)
+12/16 17:34:38.955: [gmm] INFO: UE SUPI[imsi-999700000000001] DNN[embb] LBO[0] S_NSSAI[SST:1 SD:0xffffff] smContextRef[NULL] smContextResourceURI[NULL] (../src/amf/gmm-handler.c:1430)
+12/16 17:35:01.276: [gmm] INFO: [imsi-999700000000002] Registration complete (../src/amf/gmm-sm.c:3165)
+12/16 17:35:01.276: [gmm] INFO: UE SUPI[imsi-999700000000002] DNN[urllc] LBO[0] S_NSSAI[SST:2 SD:0xffffff] smContextRef[NULL] smContextResourceURI[NULL] (../src/amf/gmm-handler.c:1430)
+12/16 17:39:35.054: [amf] INFO: [Removed] Number of gNBs is now 0 (../src/amf/context.c:1305)
+12/16 17:40:20.224: [amf] INFO: gNB-N2 accepted[100.69.21.26]:56755 in ng-path module (../src/amf/ngap-sctp.c:113)
+12/16 17:40:20.224: [amf] INFO: gNB-N2 accepted[100.69.21.26] in master_sm module (../src/amf/amf-sm.c:818)
+12/16 17:40:20.293: [amf] INFO: [Added] Number of gNBs is now 1 (../src/amf/context.c:1277)
+12/16 17:40:30.617: [gmm] INFO: [imsi-999700000000001] Registration complete (../src/amf/gmm-sm.c:3165)
+12/16 17:40:30.617: [gmm] INFO: UE SUPI[imsi-999700000000001] DNN[embb] LBO[0] S_NSSAI[SST:1 SD:0xffffff] smContextRef[NULL] smContextResourceURI[NULL] (../src/amf/gmm-handler.c:1430)
+12/16 17:40:42.160: [gmm] INFO: [imsi-999700000000002] Registration complete (../src/amf/gmm-sm.c:3165)
+12/16 17:40:42.160: [gmm] INFO: UE SUPI[imsi-999700000000002] DNN[urllc] LBO[0] S_NSSAI[SST:2 SD:0xffffff] smContextRef[NULL] smContextResourceURI[NULL] (../src/amf/gmm-handler.c:1430)
+## SMF
+12/16 17:34:37.807: [smf] INFO: Removed Session: UE IMSI:[imsi-999700000000001] DNN:[embb:1] IPv4:[10.45.1.6] IPv6:[] (../src/smf/context.c:2037)
+12/16 17:34:37.807: [smf] INFO: [Removed] Number of SMF-Sessions is now 0 (../src/smf/context.c:3620)
+12/16 17:34:38.960: [smf] INFO: [Added] Number of SMF-Sessions is now 1 (../src/smf/context.c:3612)
+12/16 17:34:38.982: [smf] INFO: UE SUPI[imsi-999700000000001] DNN[embb] IPv4[10.45.1.7] IPv6[] (../src/smf/npcf-handler.c:647)
+12/16 17:35:01.279: [smf] INFO: [Added] Number of SMF-Sessions is now 2 (../src/smf/context.c:3612)
+12/16 17:35:01.291: [smf] INFO: UE SUPI[imsi-999700000000002] DNN[urllc] IPv4[10.45.2.6] IPv6[] (../src/smf/npcf-handler.c:647)
+12/16 17:40:29.861: [smf] INFO: Removed Session: UE IMSI:[imsi-999700000000001] DNN:[embb:1] IPv4:[10.45.1.7] IPv6:[] (../src/smf/context.c:2037)
+12/16 17:40:29.862: [smf] INFO: [Removed] Number of SMF-Sessions is now 1 (../src/smf/context.c:3620)
+12/16 17:40:30.618: [smf] INFO: [Added] Number of SMF-Sessions is now 2 (../src/smf/context.c:3612)
+12/16 17:40:30.632: [smf] INFO: UE SUPI[imsi-999700000000001] DNN[embb] IPv4[10.45.1.8] IPv6[] (../src/smf/npcf-handler.c:647)
+12/16 17:40:41.454: [smf] INFO: Removed Session: UE IMSI:[imsi-999700000000002] DNN:[urllc:1] IPv4:[10.45.2.6] IPv6:[] (../src/smf/context.c:2037)
+12/16 17:40:41.454: [smf] INFO: [Removed] Number of SMF-Sessions is now 1 (../src/smf/context.c:3620)
+12/16 17:40:42.162: [smf] INFO: [Added] Number of SMF-Sessions is now 2 (../src/smf/context.c:3612)
+12/16 17:40:42.183: [smf] INFO: UE SUPI[imsi-999700000000002] DNN[urllc] IPv4[10.45.2.7] IPv6[] (../src/smf/npcf-handler.c:647)
+## UPF
+12/16 17:34:37.799: [upf] INFO: [Removed] Number of UPF-sessions is now 0 (../src/upf/context.c:256)
+12/16 17:34:38.982: [upf] INFO: [Added] Number of UPF-Sessions is now 1 (../src/upf/context.c:212)
+12/16 17:34:38.982: [upf] INFO: UE F-SEID[UP:0x47 CP:0xb2] APN[embb] PDN-Type[1] IPv4[10.45.1.7] IPv6[] (../src/upf/context.c:498)
+12/16 17:35:01.291: [upf] INFO: [Added] Number of UPF-Sessions is now 2 (../src/upf/context.c:212)
+12/16 17:35:01.291: [upf] INFO: UE F-SEID[UP:0x82e CP:0x49c] APN[urllc] PDN-Type[1] IPv4[10.45.2.6] IPv6[] (../src/upf/context.c:498)
+12/16 17:40:29.846: [upf] INFO: [Removed] Number of UPF-sessions is now 1 (../src/upf/context.c:256)
+12/16 17:40:30.632: [upf] INFO: [Added] Number of UPF-Sessions is now 2 (../src/upf/context.c:212)
+12/16 17:40:30.632: [upf] INFO: UE F-SEID[UP:0x56a CP:0xa57] APN[embb] PDN-Type[1] IPv4[10.45.1.8] IPv6[] (../src/upf/context.c:498)
+12/16 17:40:41.446: [upf] INFO: [Removed] Number of UPF-sessions is now 1 (../src/upf/context.c:256)
+12/16 17:40:42.184: [upf] INFO: [Added] Number of UPF-Sessions is now 2 (../src/upf/context.c:212)
+12/16 17:40:42.184: [upf] INFO: UE F-SEID[UP:0xb37 CP:0x2f7] APN[urllc] PDN-Type[1] IPv4[10.45.2.7] IPv6[] (../src/upf/context.c:498)
+## Coupure de 17:11 (AMF) : liaison SCTP perdue, pas fermée par l'AMF
+12/16 17:11:24.748: [amf] INFO: gNB-N2[100.69.21.26] connection refused!!! (../src/amf/amf-sm.c:878)
+12/16 17:11:24.749: [amf] INFO: [Removed] Number of gNBs is now 0 (../src/amf/context.c:1305)
+## Résultats des tests (16/12)
+- PC3 -> passerelles : ping -I uesimtun0 10.45.1.1 = 10/10 ; ping -I uesimtun1 10.45.2.1 = 10/10
+- Capture tailscale0 pendant ces pings : 40 paquets UDP 2152 (phase4-n3-pc3-reel-16dec.pcap)
+- PC1 -> UE : ping 10.45.1.8 = 4/4 ; ping 10.45.2.7 = 4/4
+- MTU UE (DF) vers 10.45.2.1 : 1200, 1252, 1300, 1372 octets OK (paquet UE 1400) ; au-delà de 1280 en GTP-U, fragmentation sur Tailscale
+## Observations côté PC3 (journal du gNB, heures PC3)
+- 16:13:52 "SCTP association shutdown" puis "terminate called after throwing an instance of 'sctp::SctpError'" : UERANSIM plante quand la liaison SCTP est perdue
+- 16:35:01 et 16:40:42 : "Unhandled NGAP initiating-message received (17)" juste après la session URLLC uniquement (règle PCC 5QI 82) : limite UERANSIM, flux GBR non établi côté RAN simulé
+## Cause des coupures
+- Liaison Tailscale PC1<->PC3 souvent via relais DERP (mad) ; décrochage du relais côté PC1 vers 17:11-17:13 -> expiration SCTP -> plantage du gNB UERANSIM -> sessions périmées côté UE
