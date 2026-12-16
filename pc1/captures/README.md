@@ -45,3 +45,13 @@
 - Coupures du gNB : relais Tailscale (DERP) décroché côté PC1 -> expiration SCTP -> plantage UERANSIM (sctp::SctpError) -> sessions périmées côté UE ; remède : relance propre de PC3 (1 gNB + 2 UE, sans nohup).
 - 5QI 82 : « Unhandled NGAP initiating-message (17) » côté gNB uniquement après la session URLLC : limite UERANSIM.
 - Protection Tailscale : iptables DROP sur UDP 41641 vers/depuis 10.45.0.0/16 (PC1 et PC3).
+
+## Jonction N6 avec de vrais UE (16/12/2026, 20 h)
+| Fichier | Ce qu'il prouve |
+|---|---|
+| phase6-n6-ue-reels-ogstun-2.pcap | 40 paquets ICMP sur ogstun : UE eMBB 10.45.1.9 et UE URLLC 10.45.2.8 (PC3) vers 192.168.50.4 (réseau N6 de PC2), 10 allers-retours chacun |
+
+- PC3 : ping -I uesimtun0 / uesimtun1 vers 192.168.50.4 → 10/10 et 10/10, ttl=62 (2 routeurs : PC1 puis PC2).
+- PC2 (capture ns-pc4, veth-pc4, Membre 2) : 40 paquets, sources 10.45.1.9 et 10.45.2.8 intactes → sans NAT jusqu'au point de classification.
+- Routes de retour vers 10.45.0.0/16 testées (réponses reçues par les UE).
+- Un 1er essai : URLLC 5/10, les 5 requêtes perdues ne sont jamais arrivées sur PC1 (coupure passagère côté PC3/Tailscale).
