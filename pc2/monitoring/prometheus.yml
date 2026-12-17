@@ -1,0 +1,7 @@
+global:
+  scrape_interval: 2s
+
+scrape_configs:
+  - job_name: 'elf-mec'
+    static_configs:
+      - targets: ['192.168.50.40:8000']
