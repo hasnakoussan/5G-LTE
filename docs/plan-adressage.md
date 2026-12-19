@@ -49,3 +49,10 @@ Route sur PC1 : `10.45.0.0/16 dev ogstun`. Les adresses UE restent visibles jusq
   Sans elle, seuls TCP, UDP et ICMP passent : SCTP (N2) est bloqué.
 - MTU mesurée PC3 → PC1 : 1280 octets passent, 1400 non → MTU des UE à ajuster.
 - Latence PC3 → PC1 : 70 à 430 ms (chemin Tailscale) ; traitement UPF < 0,3 ms.
+
+## Adresses fixes des UE (19/12)
+| UE | IMSI | DNN | Adresse |
+|---|---|---|---|
+| eMBB | 999700000000001 | embb | 10.45.1.6 |
+| URLLC | 999700000000002 | urllc | 10.45.2.6 |
+Attribuées par le cœur (champ `ue.ipv4` de l'abonné dans MongoDB).
